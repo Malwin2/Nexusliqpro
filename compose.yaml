@@ -1,0 +1,27 @@
+services:
+  api:
+    build: ./apps/api
+    environment:
+      NEXUS_ADMIN_USERNAME: ${NEXUS_ADMIN_USERNAME:-admin}
+      NEXUS_ADMIN_PASSWORD: ${NEXUS_ADMIN_PASSWORD:-}
+      NEXUS_SECURE_COOKIES: ${NEXUS_SECURE_COOKIES:-1}
+      NEXUS_COINGECKO_DEMO_KEY: ${NEXUS_COINGECKO_DEMO_KEY:-}
+      NEXUS_DB_PATH: /data/nexus.sqlite3
+    volumes:
+      - nexus-data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8020/api/health', timeout=2)"]
+      interval: 10s
+      timeout: 4s
+      retries: 4
+    restart: unless-stopped
+  web:
+    build: ./apps/web
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:3000:3000"
+    restart: unless-stopped
+volumes:
+  nexus-data:
